@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMRS English Grammar Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .quiz-container {
+            padding: 25px;
+        }
+
+        .question-section {
+            margin-bottom: 25px;
+        }
+
+        .question-number {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e63946;
+            margin-left: 10px;
+        }
+
+        .options-container {
+            margin-bottom: 25px;
+        }
+
+        .option {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background-color: #d0ebff;
+            border-color: #339af0;
+        }
+
+        .option.correct {
+            background-color: #d3f9d8;
+            border-color: #2b8a3e;
+        }
+
+        .option.incorrect {
+            background-color: #ffe3e3;
+            border-color: #c92a2a;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .feedback.correct {
+            background-color: #d3f9d8;
+            border: 1px solid #2b8a3e;
+            color: #2b8a3e;
+        }
+
+        .feedback.incorrect {
+            background-color: #ffe3e3;
+            border: 1px solid #c92a2a;
+            color: #c92a2a;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-next {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-submit {
+            background-color: #2b8a3e;
+            color: white;
+            width: 100%;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .results-section {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .results-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .performance-message {
+            font-size: 18px;
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .excellent {
+            background-color: #d3f9d8;
+            color: #2b8a3e;
+        }
+
+        .good {
+            background-color: #fff3bf;
+            color: #e67700;
+        }
+
+        .average {
+            background-color: #ffe8cc;
+            color: #d9480f;
+        }
+
+        .poor {
+            background-color: #ffe3e3;
+            color: #c92a2a;
+        }
+
+        .btn-restart {
+            background-color: #667eea;
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .quiz-container {
+                padding: 15px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .btn {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>EMRS English Grammar Quiz</h1>
+            <p>Test your knowledge of English grammar and sentence structure</p>
+        </div>
+        
+        <div class="quiz-container" id="quiz-section">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                <div class="progress-text" id="progress-text">Question 1 of 10</div>
+            </div>
+            
+            <div class="timer-container">
+                <span>Time Remaining:</span>
+                <div class="timer" id="timer">60s</div>
+            </div>
+            
+            <div class="question-section">
+                <div class="question-number" id="question-number">Question 1</div>
+                <div class="question-text" id="question-text"></div>
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <!-- Feedback will be displayed here -->
+            </div>
+            
+            <div class="navigation">
+                <button class="btn btn-prev" id="prev-btn" disabled>Previous</button>
+                <button class="btn btn-next" id="next-btn">Next</button>
+            </div>
+            
+            <button class="btn btn-submit" id="submit-btn" style="display: none;">Submit Quiz</button>
+        </div>
+        
+        <div class="results-section" id="results-section">
+            <h2>Quiz Completed!</h2>
+            <div class="score" id="score">0/10</div>
+            <div class="performance-message" id="performance-message"></div>
+            <button class="btn btn-restart" id="restart-btn">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions data
+        const quizData = [
+            {
+                id: 1,
+                question: "Choose the connector which can correctly combine the two given sentences to form one complex sentence.<br><br>(a) You can borrow the book.<br>(b) You have to return it tomorrow.",
+                options: [
+                    "as",
+                    "provided",
+                    "since",
+                    "unless"
+                ],
+                correctAnswer: 1,
+                explanation: "'Provided' is the correct connector as it shows a condition. The complete sentence would be: 'You can borrow the book provided you return it tomorrow.'"
+            },
+            {
+                id: 2,
+                question: "Choose the option in which VOICE in the given sentence has been correctly changed.<br><br>My father shall write me a letter.",
+                options: [
+                    "A letter will be written to me by my father.",
+                    "A letter shall be written me by my father.",
+                    "I will be written a letter.",
+                    "I shall be written a letter."
+                ],
+                correctAnswer: 0,
+                explanation: "Option 1 correctly changes the active voice to passive voice. 'Shall write' becomes 'will be written' in passive voice, and the object 'a letter' becomes the subject."
+            },
+            {
+                id: 3,
+                question: "Identify the TENSE in the following sentence:<br><br>Lata will be going to Delhi tomorrow.",
+                options: [
+                    "Future Indefinite",
+                    "Future Perfect",
+                    "Future Continuous",
+                    "Present Continuous"
+                ],
+                correctAnswer: 2,
+                explanation: "The sentence uses 'will be going' which indicates an action that will be in progress at a specific time in the future. This is the Future Continuous tense."
+            },
+            {
+                id: 4,
+                question: "Identify the clause of the underlined expression in the following sentence.<br><br>Ram knows <u>that Lalit is going to help him</u>.",
+                options: [
+                    "Principal",
+                    "Noun",
+                    "Adjective",
+                    "Adverb"
+                ],
+                correctAnswer: 1,
+                explanation: "The underlined part 'that Lalit is going to help him' functions as a noun clause because it acts as the object of the verb 'knows'."
+            },
+            {
+                id: 5,
+                question: "Identify the part of speech of the underlined word in the following sentence.<br><br>It needs to be done <u>with</u> care.",
+                options: [
+                    "Noun",
+                    "Pronoun",
+                    "Verb",
+                    "Adverb"
+                ],
+                correctAnswer: 3,
+                explanation: "'With' is a preposition that shows the relationship between 'done' and 'care'. It indicates the manner in which something should be done."
+            },
+            {
+                id: 6,
+                question: "Identify the part of speech of the underlined word in the following sentence.<br><br><u>What</u> does he want?",
+                options: [
+                    "Noun",
+                    "Pronoun",
+                    "Adjective",
+                    "Adverb"
+                ],
+                correctAnswer: 1,
+                explanation: "'What' is an interrogative pronoun here, as it is used to ask a question about the object of the verb 'want'."
+            },
+            {
+                id: 7,
+                question: "Choose the punctuation mark that will replace the * mark in the following sentence.<br><br>What happened then * I do not know.",
+                options: [
+                    ".",
+                    ",",
+                    ":",
+                    ";"
+                ],
+                correctAnswer: 1,
+                explanation: "A comma is needed here to separate the main clause 'What happened then' from the subordinate clause 'I do not know'."
+            },
+            {
+                id: 8,
+                question: "Choose the sequence in which the following words can be rearranged to form a correct sentence.<br><br>(A) I<br>(B) say so<br>(C) since<br>(D) believe it<br>(E) you",
+                options: [
+                    "(C) (E) (B) (A) (D)",
+                    "(B) (C) (A) (D) (E)",
+                    "(A) (C) (B) (E) (D)",
+                    "(D) (C) (A) (B) (E)"
+                ],
+                correctAnswer: 0,
+                explanation: "The correct sequence is: 'Since you say so I believe it.' This forms a grammatically correct and meaningful sentence."
+            },
+            {
+                id: 9,
+                question: "Choose the sequence in which the following words can be rearranged to form a correct sentence.<br><br>(A) post office<br>(B) over<br>(C) take<br>(D) to the<br>(E) this parcel",
+                options: [
+                    "(B) (C) (A) (D) (E)",
+                    "(C) (E) (B) (D) (A)",
+                    "(D) (C) (A) (B) (E)",
+                    "(A) (C) (D) (E) (B)"
+                ],
+                correctAnswer: 1,
+                explanation: "The correct sequence is: 'Take this parcel over to the post office.' This forms a grammatically correct imperative sentence."
+            },
+            {
+                id: 10,
+                question: "Identify the clause of the underlined expression in the following sentence.<br><br>Lalit would not do it <u>even if you paid him</u>.",
+                options: [
+                    "Noun",
+                    "Adjective",
+                    "Adverb",
+                    "Principal"
+                ],
+                correctAnswer: 2,
+                explanation: "The underlined part 'even if you paid him' is an adverbial clause of condition. It modifies the verb 'would not do' by stating the condition under which the action would not occur."
+            }
+        ];
+
+        // DOM Elements
+        const quizSection = document.getElementById('quiz-section');
+        const resultsSection = document.getElementById('results-section');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const timer = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const performanceMessage = document.getElementById('performance-message');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Quiz state variables
+        let currentQuestion = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 60;
+
+        // Initialize the quiz
+        function initQuiz() {
+            showQuestion();
+            startTimer();
+        }
+
+        // Display current question
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            
+            // Update question number and text
+            questionNumber.textContent = `Question ${currentQuestion + 1}`;
+            questionText.innerHTML = question.question;
+            
+            // Update progress
+            const progressPercentage = ((currentQuestion + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Create and append options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.innerHTML = `${String.fromCharCode(65 + index)}) ${option}`;
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                    
+                    // If answer was already submitted, show correct/incorrect status
+                    if (userAnswers[currentQuestion] !== null) {
+                        const isCorrect = userAnswers[currentQuestion] === question.correctAnswer;
+                        if (isCorrect) {
+                            optionElement.classList.add('correct');
+                        } else {
+                            optionElement.classList.add('incorrect');
+                            // Also show the correct answer
+                            const correctOption = optionsContainer.children[question.correctAnswer];
+                            correctOption.classList.add('correct');
+                        }
+                    }
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Clear feedback
+            feedback.style.display = 'none';
+            feedback.className = 'feedback';
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+            
+            // Reset and start timer
+            resetTimer();
+            startTimer();
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            // Remove selected class from all options
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            options[optionIndex].classList.add('selected');
+            
+            // Store user's answer
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Check if answer is correct
+            const isCorrect = optionIndex === quizData[currentQuestion].correctAnswer;
+            
+            // Apply visual feedback
+            if (isCorrect) {
+                options[optionIndex].classList.add('correct');
+            } else {
+                options[optionIndex].classList.add('incorrect');
+                // Show correct answer
+                options[quizData[currentQuestion].correctAnswer].classList.add('correct');
+            }
+            
+            // Show feedback
+            feedback.innerHTML = isCorrect 
+                ? `<strong>Correct!</strong> ${quizData[currentQuestion].explanation}`
+                : `<strong>Incorrect.</strong> ${quizData[currentQuestion].explanation}`;
+                
+            feedback.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+            feedback.style.display = 'block';
+            
+            // Disable further selection
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Stop timer
+            clearInterval(timerInterval);
+        }
+
+        // Timer functions
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Auto move to next question if time runs out
+                    if (currentQuestion < quizData.length - 1) {
+                        nextQuestion();
+                    } else {
+                        submitQuiz();
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            timer.textContent = `${timeLeft}s`;
+            
+            // Change color when time is running low
+            if (timeLeft <= 10) {
+                timer.style.color = '#e63946';
+            } else {
+                timer.style.color = '#495057';
+            }
+        }
+
+        // Navigation functions
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // Submit quiz and show results
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            score = 0;
+            quizData.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+            });
+            
+            // Display results
+            scoreElement.textContent = `${score}/${quizData.length}`;
+            
+            // Performance message
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            let performanceClass = '';
+            
+            if (percentage >= 90) {
+                message = 'Outstanding! You have excellent knowledge of English Grammar.';
+                performanceClass = 'excellent';
+            } else if (percentage >= 70) {
+                message = 'Great job! You have good understanding of English grammar rules.';
+                performanceClass = 'good';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Keep learning to improve your grammar skills.';
+                performanceClass = 'average';
+            } else {
+                message = 'You need to work on your English grammar knowledge. Keep practicing!';
+                performanceClass = 'poor';
+            }
+            
+            performanceMessage.textContent = message;
+            performanceMessage.className = `performance-message ${performanceClass}`;
+            
+            // Show results section, hide quiz section
+            quizSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            score = 0;
+            
+            // Show quiz section, hide results section
+            quizSection.style.display = 'block';
+            resultsSection.style.display = 'none';
+            
+            // Reset and start quiz
+            showQuestion();
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Initialize the quiz when page loads
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
